@@ -170,7 +170,7 @@ function App() {
             <h2>{selectedMovie.title}</h2>
             <p className="detail-meta">{selectedMovie.releaseYear || 'Movie'} · {selectedMovie.quality || 'HD'} · {selectedMovie.djName || 'Kenyan Dubbed'}</p>
             {selectedMovie.description && <p className="detail-description">{selectedMovie.description}</p>}
-            {mediaUrl && <video className="cinemax-player" src={mediaUrl} controls playsInline autoPlay />}
+            {mediaUrl && <video className="cinemax-player" src={mediaUrl} controls playsInline webkit-playsinline="true" autoPlay />}
             {mediaError && <p className="gate-error">{mediaError}</p>}
             <div className="detail-actions">
               <button className="primary-btn" onClick={() => openMovieFile(selectedMovie)} disabled={mediaBusy}><Play size={15} fill="currentColor"/> {mediaBusy ? 'CONNECTING…' : 'WATCH NOW'}</button>
