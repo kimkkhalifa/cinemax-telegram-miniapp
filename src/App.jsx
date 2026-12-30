@@ -63,10 +63,10 @@ function App() {
     }
   }
 
-  async function openMovieFile(movie, action) {
-    const key = action === 'download' ? movie.downloadKey : movie.streamKey;
+  async function openMovieFile(movie) {
+    const key = movie.streamKey;
     if (!key) {
-      setMediaError(action === 'download' ? 'Download is not available yet.' : 'Playback is not available yet.');
+      setMediaError('Playback is not available yet.');
       return;
     }
     setMediaBusy(true);
@@ -81,17 +81,7 @@ function App() {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.url) throw new Error(result.error || `Storage request failed (HTTP ${response.status}).`);
-      if (action === 'download') {
-        const downloadUrl = new URL(result.url);
-        downloadUrl.searchParams.set('download', '1');
-        if (webApp?.openLink) {
-          webApp.openLink(downloadUrl.toString());
-        } else {
-          window.open(downloadUrl.toString(), '_blank', 'noopener,noreferrer');
-        }
-      } else {
-        setMediaUrl(result.url);
-      }
+      setMediaUrl(result.url);
     } catch (err) {
       setMediaError(err?.message || 'Unable to open this movie.');
     } finally {
@@ -183,8 +173,7 @@ function App() {
             {mediaUrl && <video className="cinemax-player" src={mediaUrl} controls playsInline autoPlay />}
             {mediaError && <p className="gate-error">{mediaError}</p>}
             <div className="detail-actions">
-              <button className="primary-btn" onClick={() => openMovieFile(selectedMovie, 'watch')} disabled={mediaBusy}><Play size={15} fill="currentColor"/> {mediaBusy ? 'CONNECTING…' : 'WATCH NOW'}</button>
-              <button className="secondary-btn" onClick={() => openMovieFile(selectedMovie, 'download')} disabled={mediaBusy}>DOWNLOAD MOVIE</button>
+              <button className="primary-btn" onClick={() => openMovieFile(selectedMovie)} disabled={mediaBusy}><Play size={15} fill="currentColor"/> {mediaBusy ? 'CONNECTING…' : 'WATCH NOW'}</button>
             </div>
           </section>
         </div>}
