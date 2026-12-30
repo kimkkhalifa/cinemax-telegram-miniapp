@@ -1,14 +1,27 @@
-import { useMemo, useState } from 'react';
-import { Search, Play, ChevronRight, Home, Bookmark, Clock3, UserRound, Film, Menu, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Search, Play, ChevronRight, Home, Bookmark, Clock3, UserRound, Film, X, LockKeyhole, RefreshCw, Send } from 'lucide-react';
 
-const telegram = window.Telegram?.WebApp;
+const webApp = window.Telegram?.WebApp;
+const channelUrl = 'https://t.me/MoviesPlugKE';
+const botUrl = 'https://t.me/cineemxxbot';
+
+function callServerless(name, input = {}) {
+  return new Promise((resolve, reject) => {
+    const call = webApp?.Serverless?.call;
+    if (!call) return reject(new Error('Open CINEMAX inside Telegram to continue.'));
+    call(name, input, (error, result) => error ? reject(error) : resolve(result));
+  });
+}
 
 function App() {
   const [tab, setTab] = useState('Home');
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [menuOpen, setMenuOpen] = useState(false);
-  const firstName = telegram?.initDataUnsafe?.user?.first_name || 'Movie Lover';
+  const [membership, setMembership] = useState('checking');
+  const [checking, setChecking] = useState(false);
+  const [firstName, setFirstName] = useState(webApp?.initDataUnsafe?.user?.first_name || 'Movie Lover');
+  const [movies, setMovies] = useState([]);
+  const [error, setError] = useState('');
 
   const nav = [
     { name: 'Home', icon: Home },
@@ -26,11 +39,67 @@ function App() {
     Profile: 'Your CINEMAX experience.',
   }[tab]), [tab]);
 
+  async function checkMembership() {
+    setChecking(true);
+    setError('');
+    try {
+      const result = await callServerless('checkMembership');
+      if (result.firstName) setFirstName(result.firstName);
+      setMembership(result.isMember ? 'member' : 'not-member');
+      if (result.isMember) {
+        const home = await callServerless('getHome');
+        setMovies(home.movies || []);
+        if (home.user?.firstName) setFirstName(home.user.firstName);
+      }
+    } catch (err) {
+      setMembership('error');
+      setError(err?.message || 'Membership check failed. Please try again.');
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  useEffect(() => {
+    webApp?.ready();
+    webApp?.expand();
+    webApp?.setHeaderColor?.('#09090b');
+    webApp?.setBackgroundColor?.('#09090b');
+    if (!webApp?.initData) {
+      setMembership('outside');
+      return;
+    }
+    checkMembership();
+  }, []);
+
+  if (membership !== 'member') {
+    return (
+      <div className="gate-shell">
+        <div className="gate-logo"><span className="brand-mark"><Play size={18} fill="currentColor" strokeWidth={0}/></span><span className="brand-word">CINE<span>MAX</span></span></div>
+        <div className="gate-art"><div className="gate-ring"></div><div className="gate-play"><Play size={54} fill="currentColor" strokeWidth={0}/></div><span className="gate-film">MOVIE EXPERIENCE</span></div>
+        <span className="section-kicker">A PRIVATE MOVIE DESTINATION</span>
+        <h1>WELCOME TO<br/><em>CINEMAX.</em></h1>
+        <p className="gate-copy">Join the MoviesPlugKE channel to unlock your movie experience.</p>
+        {membership === 'outside' ? (
+          <a className="primary-btn gate-action" href={botUrl}><Send size={16}/> OPEN IN TELEGRAM</a>
+        ) : (
+          <>
+            <a className="primary-btn gate-action" href={channelUrl} onClick={() => webApp?.openTelegramLink?.(channelUrl)}><Send size={16}/> JOIN MOVIESPLUGKE</a>
+            <button className="secondary-btn" onClick={checkMembership} disabled={checking}><RefreshCw size={15} className={checking ? 'spin' : ''}/>{checking ? 'CHECKING MEMBERSHIP' : 'I HAVE JOINED — CHECK'}</button>
+          </>
+        )}
+        {membership === 'checking' && <p className="gate-status">Verifying your Telegram access…</p>}
+        {membership === 'not-member' && <p className="gate-status">Channel membership is required to continue.</p>}
+        {error && <p className="gate-error">{error}</p>}
+        <div className="gate-footer">ENTERTAINMENT WITHOUT LIMITS.</div>
+      </div>
+    );
+  }
+
   return (
     <div className="app-shell">
       <header className="topbar">
         <button className="brand" onClick={() => setTab('Home')} aria-label="CINEMAX home">
-          <span className="brand-mark"><Play size={18} fill="currentColor" strokeWidth={0} /></span>
+          <span className="brand-mark"><Play size={18} fill="currentColor" strokeWidth={0}/></span>
           <span className="brand-word">CINE<span>MAX</span></span>
         </button>
         <div className="top-actions">
@@ -39,7 +108,7 @@ function App() {
         </div>
       </header>
 
-      {searchOpen && <div className="search-panel"><Search size={18}/><input autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="Search movies, DJs, genres..." /><button onClick={() => {setQuery('');setSearchOpen(false)}}><X size={18}/></button></div>}
+      {searchOpen && <div className="search-panel"><Search size={18}/><input autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="Search movies, DJs, genres..."/><button onClick={() => {setQuery('');setSearchOpen(false)}}><X size={18}/></button></div>}
 
       <main>
         {tab === 'Home' && (
@@ -52,47 +121,19 @@ function App() {
                 <p>Kenyan dubbed movies. One incredible place to watch, discover and enjoy.</p>
                 <button className="primary-btn" onClick={() => setTab('Discover')}><Play size={16} fill="currentColor"/> EXPLORE MOVIES</button>
               </div>
-              <div className="hero-art" aria-hidden="true">
-                <div className="poster-frame poster-back"></div>
-                <div className="poster-frame poster-mid"></div>
-                <div className="poster-frame poster-front"><Film size={58}/><span>YOUR NEXT<br/>FAVOURITE</span></div>
-                <div className="hero-orbit"></div>
-              </div>
+              <div className="hero-art" aria-hidden="true"><div className="poster-frame poster-back"></div><div className="poster-frame poster-mid"></div><div className="poster-frame poster-front"><Film size={58}/><span>YOUR NEXT<br/>FAVOURITE</span></div><div className="hero-orbit"></div></div>
               <div className="hero-bottom"><span>01</span><div className="hero-line"></div><span>DISCOVER SOMETHING GREAT</span></div>
             </section>
-
-            <section className="welcome-row">
-              <div><span className="section-kicker">WELCOME BACK</span><h2>{firstName}, ready to watch?</h2><p>Fresh entertainment is waiting for you.</p></div>
-              <span className="welcome-icon"><Film size={22}/></span>
-            </section>
-
+            <section className="welcome-row"><div><span className="section-kicker">WELCOME BACK</span><h2>{firstName}, ready to watch?</h2><p>Fresh entertainment is waiting for you.</p></div><span className="welcome-icon"><Film size={22}/></span></section>
             <section className="content-section">
-              <div className="section-heading"><div><span className="section-kicker">THE CINEMAX COLLECTION</span><h2>Explore movies</h2></div><button className="text-link" onClick={() => setTab('Discover')}>VIEW ALL <ChevronRight size={15}/></button></div>
-              <div className="empty-catalogue">
-                <div className="empty-icon"><Film size={28}/></div>
-                <h3>Your movie library is getting ready</h3>
-                <p>Movies added to CINEMAX will appear here. Check back soon for your next favourite.</p>
-              </div>
+              <div className="section-heading"><div><span className="section-kicker">THE CINEMAX COLLECTION</span><h2>Recently added</h2></div><button className="text-link" onClick={() => setTab('Discover')}>VIEW ALL <ChevronRight size={15}/></button></div>
+              {movies.length ? <div className="movie-grid">{movies.map(movie => <article className="movie-card" key={movie.id}><div className="movie-art"><Film size={26}/></div><strong>{movie.title}</strong><span>{movie.releaseYear || 'Movie'} · {movie.quality || 'HD'}</span></article>)}</div> : <div className="empty-catalogue"><div className="empty-icon"><Film size={28}/></div><h3>Your movie library is getting ready</h3><p>Movies added to CINEMAX will appear here. Check back soon for your next favourite.</p></div>}
             </section>
           </>
         )}
-
-        {tab !== 'Home' && (
-          <section className="subpage">
-            <span className="section-kicker">CINEMAX / {tab.toUpperCase()}</span>
-            <h1>{tab === 'Discover' ? 'Find your next movie.' : tab}</h1>
-            <p>{subtitle}</p>
-            {tab === 'Discover' && <button className="primary-btn" onClick={() => setSearchOpen(true)}><Search size={16}/> SEARCH THE LIBRARY</button>}
-            {tab === 'Watchlist' && <div className="empty-catalogue"><Bookmark size={28}/><h3>Your watchlist is waiting</h3><p>Save movies here and find them whenever you're ready.</p></div>}
-            {tab === 'History' && <div className="empty-catalogue"><Clock3 size={28}/><h3>No viewing history yet</h3><p>Movies you watch will show up here.</p></div>}
-            {tab === 'Profile' && <div className="profile-card"><div className="profile-avatar">{firstName.slice(0,1).toUpperCase()}</div><h3>{firstName}</h3><p>Connected through Telegram</p><span className="member-pill">CINEMAX MEMBER</span></div>}
-          </section>
-        )}
+        {tab !== 'Home' && <section className="subpage"><span className="section-kicker">CINEMAX / {tab.toUpperCase()}</span><h1>{tab === 'Discover' ? 'Find your next movie.' : tab}</h1><p>{subtitle}</p>{tab === 'Discover' && <button className="primary-btn" onClick={() => setSearchOpen(true)}><Search size={16}/> SEARCH THE LIBRARY</button>}{tab === 'Watchlist' && <div className="empty-catalogue"><Bookmark size={28}/><h3>Your watchlist is waiting</h3><p>Save movies here and find them whenever you're ready.</p></div>}{tab === 'History' && <div className="empty-catalogue"><Clock3 size={28}/><h3>No viewing history yet</h3><p>Movies you watch will show up here.</p></div>}{tab === 'Profile' && <div className="profile-card"><div className="profile-avatar">{firstName.slice(0,1).toUpperCase()}</div><h3>{firstName}</h3><p>Connected through Telegram</p><span className="member-pill">CINEMAX MEMBER</span></div>}</section>}
       </main>
-
-      <nav className="bottom-nav">
-        {nav.map(({name, icon: Icon}) => <button key={name} className={tab === name ? 'nav-item active' : 'nav-item'} onClick={() => setTab(name)}><Icon size={19} strokeWidth={tab === name ? 2.4 : 1.8}/><span>{name}</span></button>)}
-      </nav>
+      <nav className="bottom-nav">{nav.map(({name,icon:Icon}) => <button key={name} className={tab === name ? 'nav-item active' : 'nav-item'} onClick={() => setTab(name)}><Icon size={19} strokeWidth={tab === name ? 2.4 : 1.8}/><span>{name}</span></button>)}</nav>
       <footer className="footer"><span className="footer-brand">CINEMAX</span><span>ENTERTAINMENT WITHOUT LIMITS.</span></footer>
     </div>
   );
