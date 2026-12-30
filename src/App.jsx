@@ -73,13 +73,14 @@ function App() {
     setMediaError('');
     setMediaUrl('');
     try {
+      if (!webApp?.initData) throw new Error('Open CINEMAX from its Telegram bot button, then try again.');
       const response = await fetch('https://cinemax-storage.kimkkhalifa.workers.dev/media/sign', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ initData: webApp?.initData || '', key }),
+        body: JSON.stringify({ initData: webApp.initData, key }),
       });
-      const result = await response.json();
-      if (!response.ok || !result.url) throw new Error(result.error || 'Could not connect to movie storage.');
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.url) throw new Error(result.error || `Storage request failed (HTTP ${response.status}).`);
       if (action === 'download') {
         window.location.href = result.url + '&download=1';
       } else {
