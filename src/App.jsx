@@ -21,6 +21,10 @@ function App() {
   const [checking, setChecking] = useState(false);
   const [firstName, setFirstName] = useState(webApp?.initDataUnsafe?.user?.first_name || 'Movie Lover');
   const [movies, setMovies] = useState([]);
+  const [selectedMovie, setSelectedMovie] = useState(null);
+  const [mediaUrl, setMediaUrl] = useState('');
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const [mediaError, setMediaError] = useState('');
   const [error, setError] = useState('');
 
   const nav = [
@@ -56,6 +60,35 @@ function App() {
       setError(err?.message || 'Membership check failed. Please try again.');
     } finally {
       setChecking(false);
+    }
+  }
+
+  async function openMovieFile(movie, action) {
+    const key = action === 'download' ? movie.downloadKey : movie.streamKey;
+    if (!key) {
+      setMediaError(action === 'download' ? 'Download is not available yet.' : 'Playback is not available yet.');
+      return;
+    }
+    setMediaBusy(true);
+    setMediaError('');
+    setMediaUrl('');
+    try {
+      const response = await fetch('https://cinemax-storage.kimkkhalifa.workers.dev/media/sign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: webApp?.initData || '', key }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.url) throw new Error(result.error || 'Could not connect to movie storage.');
+      if (action === 'download') {
+        window.location.href = result.url + '&download=1';
+      } else {
+        setMediaUrl(result.url);
+      }
+    } catch (err) {
+      setMediaError(err?.message || 'Unable to open this movie.');
+    } finally {
+      setMediaBusy(false);
     }
   }
 
@@ -127,11 +160,27 @@ function App() {
             <section className="welcome-row"><div><span className="section-kicker">WELCOME BACK</span><h2>{firstName}, ready to watch?</h2><p>Fresh entertainment is waiting for you.</p></div><span className="welcome-icon"><Film size={22}/></span></section>
             <section className="content-section">
               <div className="section-heading"><div><span className="section-kicker">THE CINEMAX COLLECTION</span><h2>Recently added</h2></div><button className="text-link" onClick={() => setTab('Discover')}>VIEW ALL <ChevronRight size={15}/></button></div>
-              {movies.length ? <div className="movie-grid">{movies.map(movie => <article className="movie-card" key={movie.id}><div className="movie-art"><Film size={26}/></div><strong>{movie.title}</strong><span>{movie.releaseYear || 'Movie'} · {movie.quality || 'HD'}</span></article>)}</div> : <div className="empty-catalogue"><div className="empty-icon"><Film size={28}/></div><h3>Your movie library is getting ready</h3><p>Movies added to CINEMAX will appear here. Check back soon for your next favourite.</p></div>}
+              {movies.length ? <div className="movie-grid">{movies.map(movie => <article className="movie-card" key={movie.id} onClick={() => { setSelectedMovie(movie); setMediaUrl(''); setMediaError(''); }}><div className="movie-art"><Film size={26}/></div><strong>{movie.title}</strong><span>{movie.releaseYear || 'Movie'} · {movie.quality || 'HD'}</span></article>)}</div> : <div className="empty-catalogue"><div className="empty-icon"><Film size={28}/></div><h3>Your movie library is getting ready</h3><p>Movies added to CINEMAX will appear here. Check back soon for your next favourite.</p></div>}
             </section>
           </>
         )}
         {tab !== 'Home' && <section className="subpage"><span className="section-kicker">CINEMAX / {tab.toUpperCase()}</span><h1>{tab === 'Discover' ? 'Find your next movie.' : tab}</h1><p>{subtitle}</p>{tab === 'Discover' && <button className="primary-btn" onClick={() => setSearchOpen(true)}><Search size={16}/> SEARCH THE LIBRARY</button>}{tab === 'Watchlist' && <div className="empty-catalogue"><Bookmark size={28}/><h3>Your watchlist is waiting</h3><p>Save movies here and find them whenever you're ready.</p></div>}{tab === 'History' && <div className="empty-catalogue"><Clock3 size={28}/><h3>No viewing history yet</h3><p>Movies you watch will show up here.</p></div>}{tab === 'Profile' && <div className="profile-card"><div className="profile-avatar">{firstName.slice(0,1).toUpperCase()}</div><h3>{firstName}</h3><p>Connected through Telegram</p><span className="member-pill">CINEMAX MEMBER</span></div>}</section>}
+        {selectedMovie && <div className="movie-detail-overlay">
+          <section className="movie-detail">
+            <button className="detail-close" onClick={() => { setSelectedMovie(null); setMediaUrl(''); setMediaError(''); }}><X size={20}/></button>
+            <div className="detail-poster"><Film size={42}/></div>
+            <span className="section-kicker">CINEMAX MOVIE</span>
+            <h2>{selectedMovie.title}</h2>
+            <p className="detail-meta">{selectedMovie.releaseYear || 'Movie'} · {selectedMovie.quality || 'HD'} · {selectedMovie.djName || 'Kenyan Dubbed'}</p>
+            {selectedMovie.description && <p className="detail-description">{selectedMovie.description}</p>}
+            {mediaUrl && <video className="cinemax-player" src={mediaUrl} controls playsInline autoPlay />}
+            {mediaError && <p className="gate-error">{mediaError}</p>}
+            <div className="detail-actions">
+              <button className="primary-btn" onClick={() => openMovieFile(selectedMovie, 'watch')} disabled={mediaBusy}><Play size={15} fill="currentColor"/> {mediaBusy ? 'CONNECTING…' : 'WATCH NOW'}</button>
+              <button className="secondary-btn" onClick={() => openMovieFile(selectedMovie, 'download')} disabled={mediaBusy}>DOWNLOAD MOVIE</button>
+            </div>
+          </section>
+        </div>}
       </main>
       <nav className="bottom-nav">{nav.map(({name,icon:Icon}) => <button key={name} className={tab === name ? 'nav-item active' : 'nav-item'} onClick={() => setTab(name)}><Icon size={19} strokeWidth={tab === name ? 2.4 : 1.8}/><span>{name}</span></button>)}</nav>
       <footer className="footer"><span className="footer-brand">CINEMAX</span><span>ENTERTAINMENT WITHOUT LIMITS.</span></footer>
