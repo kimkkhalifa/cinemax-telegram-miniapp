@@ -82,7 +82,13 @@ function App() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.url) throw new Error(result.error || `Storage request failed (HTTP ${response.status}).`);
       if (action === 'download') {
-        window.location.href = result.url + '&download=1';
+        const downloadUrl = new URL(result.url);
+        downloadUrl.searchParams.set('download', '1');
+        if (webApp?.openLink) {
+          webApp.openLink(downloadUrl.toString());
+        } else {
+          window.open(downloadUrl.toString(), '_blank', 'noopener,noreferrer');
+        }
       } else {
         setMediaUrl(result.url);
       }
