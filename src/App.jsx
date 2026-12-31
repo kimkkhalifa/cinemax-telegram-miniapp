@@ -106,8 +106,8 @@ function App() {
   if (membership !== 'member') {
     return (
       <div className="gate-shell">
-        <div className="gate-logo"><img className="cinemax-logo-symbol" src="/cinemax-logo.webp" alt="CINEMAX official logo"/><span className="gate-brand-word">𝘾𝙄𝙉𝙀𝙈𝘼𝙓</span></div>
-        <div className="gate-art"><div className="gate-ring"></div><img className="cinemax-logo-symbol" src="/cinemax-logo.webp" alt="CINEMAX official logo"/><span className="gate-film">M O V I E&nbsp;&nbsp; E X P E R I E N C E</span></div>
+        <div className="gate-logo"><img className="cinemax-logo-symbol" src="/cinemax-logo.png" alt="CINEMAX official logo"/><span className="gate-brand-word">𝘾𝙄𝙉𝙀𝙈𝘼𝙓</span></div>
+        <div className="gate-art"><div className="gate-ring"></div><img className="cinemax-logo-symbol" src="/cinemax-logo.png" alt="CINEMAX official logo"/><span className="gate-film">M O V I E&nbsp;&nbsp; E X P E R I E N C E</span></div>
         <span className="section-kicker">A PRIVATE MOVIE DESTINATION</span>
         <h1>𝙒𝙀𝙇𝘾𝙊𝙈𝙀 𝙏𝙊<br/><em>𝘾𝙄𝙉𝙀𝙈𝘼𝙓.</em></h1>
         <p className="gate-copy">Join the MoviesPlugKE channel to unlock your movie experience.</p>
