@@ -25,6 +25,7 @@ function App() {
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [mediaUrl, setMediaUrl] = useState('');
   const [mediaBusy, setMediaBusy] = useState(false);
+  const [adBusy, setAdBusy] = useState(false);
   const [mediaError, setMediaError] = useState('');
   const [error, setError] = useState('');
 
@@ -62,6 +63,24 @@ function App() {
       setError(err?.message || 'Membership check failed. Please try again.');
     } finally {
       setChecking(false);
+    }
+  }
+
+  async function watchWithAd(movie) {
+    if (adBusy || mediaBusy) return;
+    setAdBusy(true);
+    setMediaError('');
+    try {
+      const showAd = window.show_12603390;
+      if (typeof showAd !== 'function') {
+        throw new Error('The ad service is still loading. Please try again in a moment.');
+      }
+      await showAd();
+      await openMovieFile(movie);
+    } catch (err) {
+      setMediaError(err?.message || 'The ad could not be shown. Please try again.');
+    } finally {
+      setAdBusy(false);
     }
   }
 
@@ -175,7 +194,7 @@ function App() {
             {mediaUrl && <video className="cinemax-player" src={mediaUrl} controls playsInline webkit-playsinline="true" autoPlay />}
             {mediaError && <p className="gate-error">{mediaError}</p>}
             {!mediaUrl && <div className="detail-actions">
-              <button className="primary-btn" onClick={() => openMovieFile(selectedMovie)} disabled={mediaBusy}><Play size={15} fill="currentColor"/> {mediaBusy ? 'CONNECTING…' : 'WATCH NOW'}</button>
+              <button className="primary-btn" onClick={() => watchWithAd(selectedMovie)} disabled={mediaBusy || adBusy}><Play size={15} fill="currentColor"/> {adBusy ? 'LOADING AD…' : mediaBusy ? 'CONNECTING…' : 'WATCH NOW'}</button>
             </div>}
           </section>
         </div>}
