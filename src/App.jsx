@@ -104,16 +104,16 @@ function App() {
   if (membership !== 'member') {
     return (
       <div className="gate-shell">
-        <div className="gate-logo"><span className="brand-mark"><Play size={18} fill="currentColor" strokeWidth={0}/></span><span className="brand-word">CINE<span>MAX</span></span></div>
-        <div className="gate-art"><div className="gate-ring"></div><div className="gate-play"><Play size={54} fill="currentColor" strokeWidth={0}/></div><span className="gate-film">MOVIE EXPERIENCE</span></div>
+        <div className="gate-logo"><svg className="cinemax-logo-symbol" viewBox="0 0 300 300" role="img" aria-label="CINEMAX logo"><defs><linearGradient id="cinemaxRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff5362"/><stop offset=".48" stopColor="#f00019"/><stop offset="1" stopColor="#850016"/></linearGradient></defs><path d="M72 28C44 14 20 34 20 67v166c0 37 35 56 67 37l184-111c27-16 27-48 0-64L72 28Zm18 54 128 73-128 76V82Z" fill="url(#cinemaxRed)" fillRule="evenodd" stroke="#ff5362" strokeWidth="5" strokeLinejoin="round"/></svg><span className="gate-brand-word">𝘾𝙄𝙉𝙀𝙈𝘼𝙓</span></div>
+        <div className="gate-art"><div className="gate-ring"></div><svg className="cinemax-logo-symbol" viewBox="0 0 300 300" role="img" aria-label="CINEMAX logo"><defs><linearGradient id="cinemaxRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff5362"/><stop offset=".48" stopColor="#f00019"/><stop offset="1" stopColor="#850016"/></linearGradient></defs><path d="M72 28C44 14 20 34 20 67v166c0 37 35 56 67 37l184-111c27-16 27-48 0-64L72 28Zm18 54 128 73-128 76V82Z" fill="url(#cinemaxRed)" fillRule="evenodd" stroke="#ff5362" strokeWidth="5" strokeLinejoin="round"/></svg><span className="gate-film">M O V I E&nbsp;&nbsp; E X P E R I E N C E</span></div>
         <span className="section-kicker">A PRIVATE MOVIE DESTINATION</span>
-        <h1>WELCOME TO<br/><em>CINEMAX.</em></h1>
+        <h1>𝙒𝙀𝙇𝘾𝙊𝙈𝙀 𝙏𝙊<br/><em>𝘾𝙄𝙉𝙀𝙈𝘼𝙓.</em></h1>
         <p className="gate-copy">Join the MoviesPlugKE channel to unlock your movie experience.</p>
         {membership === 'outside' ? (
-          <a className="primary-btn gate-action" href={botUrl}><Send size={16}/> OPEN IN TELEGRAM</a>
+          <a className="primary-btn gate-action" href={botUrl}><Send size={18}/> 𝙊𝙋𝙀𝙉 𝙄𝙉 𝙏𝙀𝙇𝙀𝙂𝙍𝘼𝙈</a>
         ) : (
           <>
-            <a className="primary-btn gate-action" href={channelUrl} onClick={() => webApp?.openTelegramLink?.(channelUrl)}><Send size={16}/> JOIN MOVIESPLUGKE</a>
+            <a className="primary-btn gate-action" href={channelUrl} onClick={() => webApp?.openTelegramLink?.(channelUrl)}><Send size={18}/> 𝙅𝙊𝙄𝙉 𝙈𝙊𝙑𝙄𝙀𝙎𝙋𝙇𝙐𝙂𝙆𝙀</a>
             <button className="secondary-btn" onClick={checkMembership} disabled={checking}><RefreshCw size={15} className={checking ? 'spin' : ''}/>{checking ? 'CHECKING MEMBERSHIP' : 'I HAVE JOINED — CHECK'}</button>
           </>
         )}
