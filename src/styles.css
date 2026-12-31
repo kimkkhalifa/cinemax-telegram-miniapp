@@ -12,3 +12,24 @@
 .detail-actions .secondary-btn{margin:0}
 .cinemax-player{width:100%;max-height:55vh;background:#000;border-radius:10px;margin-top:14px}
 @media(min-width:600px){.movie-detail-overlay{align-items:center}.movie-detail{padding:28px}}
+
+/* CINEMAX premium branded membership entrance */
+.gate-shell{position:relative;overflow:hidden;min-height:100svh;padding:28px 7.2% 34px;background:radial-gradient(ellipse at 50% 34%,rgba(226,0,28,.2),transparent 39%),#030303}
+.gate-shell:before,.gate-shell:after{content:"";position:absolute;left:-12%;width:124%;height:34px;opacity:.3;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 12px,#ed1730 12px 15px,transparent 15px 27px);border-top:5px solid #b90c20;border-bottom:5px solid #b90c20;transform:rotate(-24deg)}
+.gate-shell:before{top:9%;left:58%;transform:rotate(32deg)}.gate-shell:after{bottom:7%}
+.gate-logo{position:relative;z-index:1;display:flex;align-items:center;gap:11px}
+.cinemax-logo-symbol{width:43px;height:43px;overflow:visible;filter:drop-shadow(0 3px 12px #f0002d66)}
+.gate-brand-word{font-size:clamp(19px,5vw,25px);font-weight:950;letter-spacing:.2px;color:#fff}
+.gate-art{height:clamp(290px,48vh,390px);margin:10px 0 5px;z-index:1}
+.gate-art .cinemax-logo-symbol{width:min(78vw,350px);height:min(78vw,350px);filter:drop-shadow(0 10px 35px #f0002945)}
+.gate-ring{width:min(66vw,285px);height:min(66vw,285px);border-color:#ed173044;box-shadow:0 0 90px #ed173025,inset 0 0 55px #ed173015}
+.gate-ring:before{inset:22px;border-color:#ed173038}.gate-ring:after{display:none}
+.gate-film{bottom:0;color:#ddd;font-weight:700;letter-spacing:3px}
+.gate-shell>.section-kicker{position:relative;z-index:1;margin-top:16px;color:#f0a0ad;font-size:10px;letter-spacing:3px}
+.gate-shell h1{position:relative;z-index:1;font-size:clamp(35px,9.2vw,58px);line-height:1.08;letter-spacing:-1.2px;font-weight:950;margin:25px 0 20px;color:#fff}
+.gate-shell h1 em{color:#ed1730;font-style:normal}
+.gate-copy{position:relative;z-index:1;color:#c9c4c6;font-size:14px;line-height:1.55;max-width:100%;margin:0 0 27px}
+.gate-action{position:relative;z-index:1;min-height:60px;border-radius:15px;background:linear-gradient(110deg,#ff172d,#c90020);box-shadow:0 8px 30px #e0002c50;border:1px solid #ff6575aa;color:#fff!important;font-size:clamp(12px,3.2vw,16px);font-weight:950;letter-spacing:.7px;text-shadow:0 1px 2px #70000d}
+.gate-action svg{color:#fff;stroke:#fff;flex-shrink:0}
+.gate-status,.gate-error,.gate-footer{position:relative;z-index:1}
+@media(min-width:600px){.gate-shell{padding-left:40px;padding-right:40px}.gate-art{height:390px}}
