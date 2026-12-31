@@ -174,9 +174,9 @@ function App() {
             {selectedMovie.description && <p className="detail-description">{selectedMovie.description}</p>}
             {mediaUrl && <video className="cinemax-player" src={mediaUrl} controls playsInline webkit-playsinline="true" autoPlay />}
             {mediaError && <p className="gate-error">{mediaError}</p>}
-            <div className="detail-actions">
+            {!mediaUrl && <div className="detail-actions">
               <button className="primary-btn" onClick={() => openMovieFile(selectedMovie)} disabled={mediaBusy}><Play size={15} fill="currentColor"/> {mediaBusy ? 'CONNECTING…' : 'WATCH NOW'}</button>
-            </div>
+            </div>}
           </section>
         </div>}
       </main>
