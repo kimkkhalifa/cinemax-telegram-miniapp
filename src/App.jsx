@@ -20,6 +20,7 @@ function App() {
   const [membership, setMembership] = useState('checking');
   const [checking, setChecking] = useState(false);
   const [firstName, setFirstName] = useState(webApp?.initDataUnsafe?.user?.first_name || 'Movie Lover');
+  const [profilePhoto, setProfilePhoto] = useState(webApp?.initDataUnsafe?.user?.photo_url || '');
   const [movies, setMovies] = useState([]);
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [mediaUrl, setMediaUrl] = useState('');
@@ -54,6 +55,7 @@ function App() {
         const home = await callServerless('getHome');
         setMovies(home.movies || []);
         if (home.user?.firstName) setFirstName(home.user.firstName);
+        if (home.user?.photoUrl) setProfilePhoto(home.user.photoUrl);
       }
     } catch (err) {
       setMembership('error');
@@ -130,11 +132,11 @@ function App() {
       <header className="topbar">
         <button className="brand" onClick={() => setTab('Home')} aria-label="CINEMAX home">
           <span className="brand-mark"><Play size={18} fill="currentColor" strokeWidth={0}/></span>
-          <span className="brand-word">CINE<span>MAX</span></span>
+          <span className="brand-word">𝘾𝙄𝙉𝙀𝙈𝘼𝙓</span>
         </button>
         <div className="top-actions">
           <button className="icon-btn" onClick={() => setSearchOpen(v => !v)} aria-label="Search"><Search size={20}/></button>
-          <button className="avatar" onClick={() => setTab('Profile')} aria-label="Profile">{firstName.slice(0,1).toUpperCase()}</button>
+          <button className="avatar" onClick={() => setTab('Profile')} aria-label="Profile">{profilePhoto ? <img src={profilePhoto} alt="" referrerPolicy="no-referrer"/> : firstName.slice(0,1).toUpperCase()}</button>
         </div>
       </header>
 
@@ -161,7 +163,7 @@ function App() {
             </section>
           </>
         )}
-        {tab !== 'Home' && <section className="subpage"><span className="section-kicker">CINEMAX / {tab.toUpperCase()}</span><h1>{tab === 'Discover' ? 'Find your next movie.' : tab}</h1><p>{subtitle}</p>{tab === 'Discover' && <button className="primary-btn" onClick={() => setSearchOpen(true)}><Search size={16}/> SEARCH THE LIBRARY</button>}{tab === 'Watchlist' && <div className="empty-catalogue"><Bookmark size={28}/><h3>Your watchlist is waiting</h3><p>Save movies here and find them whenever you're ready.</p></div>}{tab === 'History' && <div className="empty-catalogue"><Clock3 size={28}/><h3>No viewing history yet</h3><p>Movies you watch will show up here.</p></div>}{tab === 'Profile' && <div className="profile-card"><div className="profile-avatar">{firstName.slice(0,1).toUpperCase()}</div><h3>{firstName}</h3><p>Connected through Telegram</p><span className="member-pill">CINEMAX MEMBER</span></div>}</section>}
+        {tab !== 'Home' && <section className="subpage"><span className="section-kicker">CINEMAX / {tab.toUpperCase()}</span><h1>{tab === 'Discover' ? 'Find your next movie.' : tab}</h1><p>{subtitle}</p>{tab === 'Discover' && <button className="primary-btn" onClick={() => setSearchOpen(true)}><Search size={16}/> SEARCH THE LIBRARY</button>}{tab === 'Watchlist' && <div className="empty-catalogue"><Bookmark size={28}/><h3>Your watchlist is waiting</h3><p>Save movies here and find them whenever you're ready.</p></div>}{tab === 'History' && <div className="empty-catalogue"><Clock3 size={28}/><h3>No viewing history yet</h3><p>Movies you watch will show up here.</p></div>}{tab === 'Profile' && <div className="profile-card"><div className="profile-avatar">{profilePhoto ? <img src={profilePhoto} alt="Telegram profile" referrerPolicy="no-referrer"/> : firstName.slice(0,1).toUpperCase()}</div><h3>{firstName}</h3><p>Connected through Telegram</p><span className="member-pill">CINEMAX MEMBER</span></div>}</section>}
         {selectedMovie && <div className="movie-detail-overlay">
           <section className="movie-detail">
             <button className="detail-close" onClick={() => { setSelectedMovie(null); setMediaUrl(''); setMediaError(''); }}><X size={20}/></button>
