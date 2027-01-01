@@ -70,7 +70,6 @@ function App() {
     if (!movie?.id || watchlistBusy) return;
     setWatchlistBusy(true);
     try {
-      const saved = watchlist.some(item => item.id === movie.id);
       const result = await callServerless('toggleWatchlist', { movieId: movie.id });
       if (result.saved) {
         setWatchlist(current => current.some(item => item.id === movie.id) ? current : [movie, ...current]);
