@@ -40,6 +40,13 @@ function App() {
     { name: 'Profile', icon: UserRound },
   ];
 
+  const filteredMovies = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term) return movies;
+    return movies.filter(movie => [movie.title, movie.genre, movie.djName, movie.description, movie.quality, movie.releaseYear]
+      .some(value => String(value ?? '').toLowerCase().includes(term)));
+  }, [movies, query]);
+
   const subtitle = useMemo(() => ({
     Home: 'Your next movie night starts here.',
     Discover: 'Find your next favourite movie.',
@@ -199,12 +206,12 @@ function App() {
           <span className="brand-word">𝘾𝙄𝙉𝙀𝙈𝘼𝙓</span>
         </button>
         <div className="top-actions">
-          <button className="icon-btn" onClick={() => setSearchOpen(v => !v)} aria-label="Search"><Search size={20}/></button>
+          <button className="icon-btn" onClick={() => { setTab('Discover'); setSearchOpen(v => !v); }} aria-label="Search"><Search size={20}/></button>
           <button className="avatar" onClick={() => setTab('Profile')} aria-label="Profile">{profilePhoto ? <img src={profilePhoto} alt="" referrerPolicy="no-referrer"/> : firstName.slice(0,1).toUpperCase()}</button>
         </div>
       </header>
 
-      {searchOpen && <div className="search-panel"><Search size={18}/><input autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="Search movies, DJs, genres..."/><button onClick={() => {setQuery('');setSearchOpen(false)}}><X size={18}/></button></div>}
+      {searchOpen && <div className="search-panel"><Search size={18}/><input autoFocus value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false); }} placeholder="Search movies, DJs, genres..."/><button aria-label="Clear search" onClick={() => {setQuery('');setSearchOpen(false)}}><X size={18}/></button></div>}
 
       <main>
         {tab === 'Home' && (
@@ -227,7 +234,7 @@ function App() {
             </section>
           </>
         )}
-        {tab !== 'Home' && <section className="subpage"><span className="section-kicker">CINEMAX / {tab.toUpperCase()}</span><h1>{tab === 'Discover' ? 'Find your next movie.' : tab}</h1><p>{subtitle}</p>{tab === 'Discover' && <button className="primary-btn" onClick={() => setSearchOpen(true)}><Search size={16}/> SEARCH THE LIBRARY</button>}{tab === 'Watchlist' && (watchlist.length ? <div className="movie-grid">{watchlist.map(movie => <article className="movie-card" key={movie.id} onClick={() => { setSelectedMovie(movie); setMediaUrl(''); setMediaError(''); }}><div className="movie-art"><Film size={26}/></div><strong>{movie.title}</strong><span>{movie.releaseYear || 'Movie'} · {movie.quality || 'HD'}</span></article>)}</div> : <div className="empty-catalogue"><Bookmark size={28}/><h3>Your watchlist is waiting</h3><p>Save movies here and find them whenever you're ready.</p></div>)}{tab === 'History' && (history.length ? <div className="movie-grid">{history.map(movie => <article className="movie-card" key={movie.id} onClick={() => { setSelectedMovie(movie); setMediaUrl(''); setMediaError(''); }}><div className="movie-art"><Film size={26}/></div><strong>{movie.title}</strong><span>{movie.releaseYear || 'Movie'} · {movie.quality || 'HD'}</span></article>)}</div> : <div className="empty-catalogue"><Clock3 size={28}/><h3>No viewing history yet</h3><p>Movies you watch will show up here.</p></div>)}{tab === 'Profile' && <div className="profile-card"><div className="profile-avatar">{profilePhoto ? <img src={profilePhoto} alt="Telegram profile" referrerPolicy="no-referrer"/> : firstName.slice(0,1).toUpperCase()}</div><h3>{firstName}</h3><p>Connected through Telegram</p><span className="member-pill">CINEMAX MEMBER</span></div>}</section>}
+        {tab !== 'Home' && <section className="subpage"><span className="section-kicker">CINEMAX / {tab.toUpperCase()}</span><h1>{tab === 'Discover' ? 'Find your next movie.' : tab}</h1><p>{subtitle}</p>{tab === 'Discover' && <div className="discover-content"><div className="discover-search-hint"><Search size={16}/><span>{query.trim() ? 'Search results for “' + query.trim() + '”' : 'Browse the CINEMAX movie library'}</span></div><div className="section-heading discover-heading"><div><span className="section-kicker">FRESH FROM THE LIBRARY</span><h2>{query.trim() ? 'Matching movies' : 'Newly added'}</h2></div><span className="movie-count">{filteredMovies.length} MOVIES</span></div>{filteredMovies.length ? <div className="movie-grid">{filteredMovies.map(movie => <article className="movie-card" key={movie.id} onClick={() => { setSelectedMovie(movie); setMediaUrl(''); setMediaError(''); }}><div className="movie-art"><Film size={26}/></div><strong>{movie.title}</strong><span>{movie.releaseYear || 'Movie'} · {movie.quality || 'HD'}</span></article>)}</div> : <div className="empty-catalogue"><Search size={28}/><h3>{query.trim() ? 'No movies found' : 'No movies available yet'}</h3><p>{query.trim() ? 'Try another title, DJ name or genre.' : 'Newly published movies will appear here.'}</p></div>}</div>}{tab === 'Watchlist' && (watchlist.length ? <div className="movie-grid">{watchlist.map(movie => <article className="movie-card" key={movie.id} onClick={() => { setSelectedMovie(movie); setMediaUrl(''); setMediaError(''); }}><div className="movie-art"><Film size={26}/></div><strong>{movie.title}</strong><span>{movie.releaseYear || 'Movie'} · {movie.quality || 'HD'}</span></article>)}</div> : <div className="empty-catalogue"><Bookmark size={28}/><h3>Your watchlist is waiting</h3><p>Save movies here and find them whenever you're ready.</p></div>)}{tab === 'History' && (history.length ? <div className="movie-grid">{history.map(movie => <article className="movie-card" key={movie.id} onClick={() => { setSelectedMovie(movie); setMediaUrl(''); setMediaError(''); }}><div className="movie-art"><Film size={26}/></div><strong>{movie.title}</strong><span>{movie.releaseYear || 'Movie'} · {movie.quality || 'HD'}</span></article>)}</div> : <div className="empty-catalogue"><Clock3 size={28}/><h3>No viewing history yet</h3><p>Movies you watch will show up here.</p></div>)}{tab === 'Profile' && <div className="profile-card"><div className="profile-avatar">{profilePhoto ? <img src={profilePhoto} alt="Telegram profile" referrerPolicy="no-referrer"/> : firstName.slice(0,1).toUpperCase()}</div><h3>{firstName}</h3><p>Connected through Telegram</p><span className="member-pill">CINEMAX MEMBER</span></div>}</section>}
         {selectedMovie && <div className="movie-detail-overlay">
           <section className="movie-detail">
             <button className="detail-close" onClick={() => { setSelectedMovie(null); setMediaUrl(''); setMediaError(''); }}><X size={20}/></button>
