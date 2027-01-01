@@ -23,6 +23,8 @@ function App() {
   const [profilePhoto, setProfilePhoto] = useState(webApp?.initDataUnsafe?.user?.photo_url || '');
   const [movies, setMovies] = useState([]);
   const [history, setHistory] = useState([]);
+  const [watchlist, setWatchlist] = useState([]);
+  const [watchlistBusy, setWatchlistBusy] = useState(false);
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [mediaUrl, setMediaUrl] = useState('');
   const [mediaBusy, setMediaBusy] = useState(false);
@@ -55,6 +57,33 @@ function App() {
     }
   }
 
+  async function loadWatchlist() {
+    try {
+      const result = await callServerless('getWatchlist');
+      setWatchlist(result.movies || []);
+    } catch (err) {
+      console.error('Watchlist could not be loaded', err);
+    }
+  }
+
+  async function toggleWatchlist(movie) {
+    if (!movie?.id || watchlistBusy) return;
+    setWatchlistBusy(true);
+    try {
+      const saved = watchlist.some(item => item.id === movie.id);
+      const result = await callServerless('toggleWatchlist', { movieId: movie.id });
+      if (result.saved) {
+        setWatchlist(current => current.some(item => item.id === movie.id) ? current : [movie, ...current]);
+      } else {
+        setWatchlist(current => current.filter(item => item.id !== movie.id));
+      }
+    } catch (err) {
+      setMediaError(err?.message || 'Could not update your watchlist. Please try again.');
+    } finally {
+      setWatchlistBusy(false);
+    }
+  }
+
   async function checkMembership() {
     setChecking(true);
     setError('');
@@ -65,7 +94,7 @@ function App() {
       if (result.isMember) {
         const home = await callServerless('getHome');
         setMovies(home.movies || []);
-        await loadHistory();
+        await Promise.all([loadHistory(), loadWatchlist()]);
         if (home.user?.firstName) setFirstName(home.user.firstName);
         if (home.user?.photoUrl) setProfilePhoto(home.user.photoUrl);
       }
@@ -199,7 +228,7 @@ function App() {
             </section>
           </>
         )}
-        {tab !== 'Home' && <section className="subpage"><span className="section-kicker">CINEMAX / {tab.toUpperCase()}</span><h1>{tab === 'Discover' ? 'Find your next movie.' : tab}</h1><p>{subtitle}</p>{tab === 'Discover' && <button className="primary-btn" onClick={() => setSearchOpen(true)}><Search size={16}/> SEARCH THE LIBRARY</button>}{tab === 'Watchlist' && <div className="empty-catalogue"><Bookmark size={28}/><h3>Your watchlist is waiting</h3><p>Save movies here and find them whenever you're ready.</p></div>}{tab === 'History' && (history.length ? <div className="movie-grid">{history.map(movie => <article className="movie-card" key={movie.id} onClick={() => { setSelectedMovie(movie); setMediaUrl(''); setMediaError(''); }}><div className="movie-art"><Film size={26}/></div><strong>{movie.title}</strong><span>{movie.releaseYear || 'Movie'} · {movie.quality || 'HD'}</span></article>)}</div> : <div className="empty-catalogue"><Clock3 size={28}/><h3>No viewing history yet</h3><p>Movies you watch will show up here.</p></div>)}{tab === 'Profile' && <div className="profile-card"><div className="profile-avatar">{profilePhoto ? <img src={profilePhoto} alt="Telegram profile" referrerPolicy="no-referrer"/> : firstName.slice(0,1).toUpperCase()}</div><h3>{firstName}</h3><p>Connected through Telegram</p><span className="member-pill">CINEMAX MEMBER</span></div>}</section>}
+        {tab !== 'Home' && <section className="subpage"><span className="section-kicker">CINEMAX / {tab.toUpperCase()}</span><h1>{tab === 'Discover' ? 'Find your next movie.' : tab}</h1><p>{subtitle}</p>{tab === 'Discover' && <button className="primary-btn" onClick={() => setSearchOpen(true)}><Search size={16}/> SEARCH THE LIBRARY</button>}{tab === 'Watchlist' && (watchlist.length ? <div className="movie-grid">{watchlist.map(movie => <article className="movie-card" key={movie.id} onClick={() => { setSelectedMovie(movie); setMediaUrl(''); setMediaError(''); }}><div className="movie-art"><Film size={26}/></div><strong>{movie.title}</strong><span>{movie.releaseYear || 'Movie'} · {movie.quality || 'HD'}</span></article>)}</div> : <div className="empty-catalogue"><Bookmark size={28}/><h3>Your watchlist is waiting</h3><p>Save movies here and find them whenever you're ready.</p></div>)}{tab === 'History' && (history.length ? <div className="movie-grid">{history.map(movie => <article className="movie-card" key={movie.id} onClick={() => { setSelectedMovie(movie); setMediaUrl(''); setMediaError(''); }}><div className="movie-art"><Film size={26}/></div><strong>{movie.title}</strong><span>{movie.releaseYear || 'Movie'} · {movie.quality || 'HD'}</span></article>)}</div> : <div className="empty-catalogue"><Clock3 size={28}/><h3>No viewing history yet</h3><p>Movies you watch will show up here.</p></div>)}{tab === 'Profile' && <div className="profile-card"><div className="profile-avatar">{profilePhoto ? <img src={profilePhoto} alt="Telegram profile" referrerPolicy="no-referrer"/> : firstName.slice(0,1).toUpperCase()}</div><h3>{firstName}</h3><p>Connected through Telegram</p><span className="member-pill">CINEMAX MEMBER</span></div>}</section>}
         {selectedMovie && <div className="movie-detail-overlay">
           <section className="movie-detail">
             <button className="detail-close" onClick={() => { setSelectedMovie(null); setMediaUrl(''); setMediaError(''); }}><X size={20}/></button>
@@ -210,6 +239,7 @@ function App() {
             {selectedMovie.description && <p className="detail-description">{selectedMovie.description}</p>}
             {mediaUrl && <video className="cinemax-player" src={mediaUrl} controls playsInline webkit-playsinline="true" autoPlay />}
             {mediaError && <p className="gate-error">{mediaError}</p>}
+            <button className="secondary-btn watchlist-toggle" onClick={() => toggleWatchlist(selectedMovie)} disabled={watchlistBusy}>{watchlistBusy ? 'UPDATING…' : watchlist.some(movie => movie.id === selectedMovie.id) ? '✓ SAVED — REMOVE FROM WATCHLIST' : '＋ SAVE TO WATCHLIST'}</button>
             {!mediaUrl && <div className="detail-actions">
               <button className="primary-btn" onClick={() => watchWithAd(selectedMovie)} disabled={mediaBusy || adBusy}><Play size={15} fill="currentColor"/> {adBusy ? 'LOADING AD…' : mediaBusy ? 'CONNECTING…' : 'WATCH NOW'}</button>
             </div>}
