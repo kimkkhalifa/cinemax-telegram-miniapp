@@ -35,7 +35,6 @@ export default async function (_input, ctx) {
   const catalogue = await db.select().from(movies)
     .where(eq(movies.published, true))
     .orderBy(desc(movies.createdAt))
-    .limit(30)
     .all();
 
   return {
