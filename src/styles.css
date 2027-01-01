@@ -53,3 +53,10 @@
 .discover-heading{align-items:end;margin-bottom:17px}
 .movie-count{font-size:9px;letter-spacing:1px;color:#8d858d;font-weight:800}
 .discover-content .movie-grid{padding-bottom:20px}
+
+
+/* Always-visible Discover search field */
+.discover-search-box{display:flex;align-items:center;gap:11px;padding:0 14px;height:50px;border:1px solid #ffffff24;border-radius:11px;background:#171519;color:#f05268;margin-bottom:25px}
+.discover-search-box input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:13px}
+.discover-search-box input::placeholder{color:#89818a}
+.discover-search-box button{width:30px;height:30px;display:grid;place-items:center;border:0;background:transparent;color:#aaa}
