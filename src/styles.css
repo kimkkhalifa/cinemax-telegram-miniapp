@@ -44,3 +44,12 @@
 /* Use the official CINEMAX 3D logo asset in the membership entrance */
 .gate-logo .cinemax-logo-symbol{display:block;width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 12px #f0002d66)}
 .gate-art .cinemax-logo-symbol{display:block;width:min(88vw,430px);height:min(88vw,430px);object-fit:contain;filter:drop-shadow(0 10px 35px #f0002945)}
+
+
+/* Discover catalogue and search */
+.discover-content{margin-top:25px}
+.discover-search-hint{display:flex;align-items:center;gap:10px;padding:14px 15px;border:1px solid #ffffff18;border-radius:10px;background:#151317;color:#aaa2a8;font-size:12px;margin-bottom:26px}
+.discover-search-hint svg{color:#f05268;flex-shrink:0}
+.discover-heading{align-items:end;margin-bottom:17px}
+.movie-count{font-size:9px;letter-spacing:1px;color:#8d858d;font-weight:800}
+.discover-content .movie-grid{padding-bottom:20px}
