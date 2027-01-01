@@ -22,6 +22,7 @@ function App() {
   const [firstName, setFirstName] = useState(webApp?.initDataUnsafe?.user?.first_name || 'Movie Lover');
   const [profilePhoto, setProfilePhoto] = useState(webApp?.initDataUnsafe?.user?.photo_url || '');
   const [movies, setMovies] = useState([]);
+  const [history, setHistory] = useState([]);
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [mediaUrl, setMediaUrl] = useState('');
   const [mediaBusy, setMediaBusy] = useState(false);
@@ -45,6 +46,15 @@ function App() {
     Profile: 'Your CINEMAX experience.',
   }[tab]), [tab]);
 
+  async function loadHistory() {
+    try {
+      const result = await callServerless('getHistory');
+      setHistory(result.movies || []);
+    } catch (err) {
+      console.error('Watch history could not be loaded', err);
+    }
+  }
+
   async function checkMembership() {
     setChecking(true);
     setError('');
@@ -55,6 +65,7 @@ function App() {
       if (result.isMember) {
         const home = await callServerless('getHome');
         setMovies(home.movies || []);
+        await loadHistory();
         if (home.user?.firstName) setFirstName(home.user.firstName);
         if (home.user?.photoUrl) setProfilePhoto(home.user.photoUrl);
       }
@@ -103,6 +114,12 @@ function App() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.url) throw new Error(result.error || `Storage request failed (HTTP ${response.status}).`);
       setMediaUrl(result.url);
+      try {
+        await callServerless('recordWatch', { movieId: movie.id });
+        await loadHistory();
+      } catch (historyErr) {
+        console.error('Watch history could not be saved', historyErr);
+      }
     } catch (err) {
       setMediaError(err?.message || 'Unable to open this movie.');
     } finally {
@@ -182,7 +199,7 @@ function App() {
             </section>
           </>
         )}
-        {tab !== 'Home' && <section className="subpage"><span className="section-kicker">CINEMAX / {tab.toUpperCase()}</span><h1>{tab === 'Discover' ? 'Find your next movie.' : tab}</h1><p>{subtitle}</p>{tab === 'Discover' && <button className="primary-btn" onClick={() => setSearchOpen(true)}><Search size={16}/> SEARCH THE LIBRARY</button>}{tab === 'Watchlist' && <div className="empty-catalogue"><Bookmark size={28}/><h3>Your watchlist is waiting</h3><p>Save movies here and find them whenever you're ready.</p></div>}{tab === 'History' && <div className="empty-catalogue"><Clock3 size={28}/><h3>No viewing history yet</h3><p>Movies you watch will show up here.</p></div>}{tab === 'Profile' && <div className="profile-card"><div className="profile-avatar">{profilePhoto ? <img src={profilePhoto} alt="Telegram profile" referrerPolicy="no-referrer"/> : firstName.slice(0,1).toUpperCase()}</div><h3>{firstName}</h3><p>Connected through Telegram</p><span className="member-pill">CINEMAX MEMBER</span></div>}</section>}
+        {tab !== 'Home' && <section className="subpage"><span className="section-kicker">CINEMAX / {tab.toUpperCase()}</span><h1>{tab === 'Discover' ? 'Find your next movie.' : tab}</h1><p>{subtitle}</p>{tab === 'Discover' && <button className="primary-btn" onClick={() => setSearchOpen(true)}><Search size={16}/> SEARCH THE LIBRARY</button>}{tab === 'Watchlist' && <div className="empty-catalogue"><Bookmark size={28}/><h3>Your watchlist is waiting</h3><p>Save movies here and find them whenever you're ready.</p></div>}{tab === 'History' && (history.length ? <div className="movie-grid">{history.map(movie => <article className="movie-card" key={movie.id} onClick={() => { setSelectedMovie(movie); setMediaUrl(''); setMediaError(''); }}><div className="movie-art"><Film size={26}/></div><strong>{movie.title}</strong><span>{movie.releaseYear || 'Movie'} · {movie.quality || 'HD'}</span></article>)}</div> : <div className="empty-catalogue"><Clock3 size={28}/><h3>No viewing history yet</h3><p>Movies you watch will show up here.</p></div>)}{tab === 'Profile' && <div className="profile-card"><div className="profile-avatar">{profilePhoto ? <img src={profilePhoto} alt="Telegram profile" referrerPolicy="no-referrer"/> : firstName.slice(0,1).toUpperCase()}</div><h3>{firstName}</h3><p>Connected through Telegram</p><span className="member-pill">CINEMAX MEMBER</span></div>}</section>}
         {selectedMovie && <div className="movie-detail-overlay">
           <section className="movie-detail">
             <button className="detail-close" onClick={() => { setSelectedMovie(null); setMediaUrl(''); setMediaError(''); }}><X size={20}/></button>
